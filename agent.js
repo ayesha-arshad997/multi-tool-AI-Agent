@@ -1,7 +1,7 @@
+const GROQ_API_KEY = null;
+const GROQ_API_URL = "/api/chat";
+const MODEL        = "llama-3.3-70b-versatile";
 
-const GROQ_API_KEY = null; 
-const GROQ_API_URL = "/api/chat"; 
-const MODEL        = "llama-3.3-70b-versatile"; 
 const TOOLS = [
   {
     type: "function",
@@ -267,8 +267,7 @@ async function callGroq(messages) {
   const res = await fetch(GROQ_API_URL, {
     method: "POST",
     headers: {
-  "Content-Type": "application/json"
-},
+      "Content-Type": "application/json"
     },
     body: JSON.stringify({
       model:       MODEL,
@@ -289,7 +288,6 @@ async function callGroq(messages) {
 
 // ── Agentic loop ─────────────────────────────────────────────────────
 async function agentLoop(userText) {
-  // Build message array: system + history + new user message
   const messages = [
     { role: "system", content: SYSTEM },
     ...conversationHistory,
@@ -301,7 +299,7 @@ async function agentLoop(userText) {
 
   try {
     let iterations = 0;
-    const MAX_ITER = 5; // safety cap
+    const MAX_ITER = 5;
 
     while (iterations < MAX_ITER) {
       iterations++;
@@ -312,20 +310,16 @@ async function agentLoop(userText) {
       removeThinking();
       if (!message) break;
 
-      // Push assistant message to history
       messages.push(message);
       conversationHistory.push(message);
 
-      // If no tool calls, we're done
       if (!message.tool_calls || message.tool_calls.length === 0) {
         if (message.content) addAgentMsg(message.content);
         break;
       }
 
-      // Show text alongside tool calls if any
       if (message.content) addAgentMsg(message.content);
 
-      // Execute each tool call
       for (const tc of message.tool_calls) {
         let args = {};
         try { args = JSON.parse(tc.function.arguments); } catch(_) {}
@@ -333,7 +327,6 @@ async function agentLoop(userText) {
         const result = executeTool(tc.function.name, args);
         addToolBlock(tc.function.name, args, result);
 
-        // Feed result back into messages
         const toolMsg = {
           role:         "tool",
           tool_call_id: tc.id,
@@ -343,7 +336,6 @@ async function agentLoop(userText) {
         conversationHistory.push(toolMsg);
       }
 
-      // Loop again so model can respond to tool results
       addThinking();
     }
 
@@ -356,7 +348,6 @@ async function agentLoop(userText) {
     console.error("[NexusAgent]", err);
   }
 
-  // Update context bar
   const pct = Math.min((JSON.stringify(conversationHistory).length / 60000) * 100, 100);
   document.getElementById("tokenBar").style.width = pct + "%";
   document.getElementById("tokenPct").textContent  = Math.round(pct) + "%";
