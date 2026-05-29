@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusAgent — Groq AI</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      <span class="logo-text">NexusAgent</span>
+    </div>
+    <div class="tools-badge">
+      <span class="tool-chip web">🔍 web</span>
+      <span class="tool-chip notes">📝 notes</span>
+      <span class="tool-chip email">✉️ email</span>
+      <span class="tool-chip func">⚙️ tools</span>
+    </div>
+    <div class="status-bar">
+      <div class="status-dot"></div>
+      <span class="status-text" id="statusText">groq · llama-3.3-70b</span>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Left Panel -->
+    <aside class="panel-left">
+      <div class="panel-title">Agent Tools</div>
+
+      <div class="tool-card active" onclick="setActiveTool(this)">
+        <div class="tool-card-header">
+          <div class="tool-icon web">🔍</div>
+          <div class="tool-info">
+            <div class="tool-name blue">Web Search</div>
+            <div class="tool-desc">Real-time web queries</div>
+          </div>
+          <div class="tool-toggle on" onclick="event.stopPropagation();this.classList.toggle('on')"></div>
+        </div>
+        <div class="tool-sub">
+          <div class="sub-item web">Search current events</div>
+          <div class="sub-item web">Research topics</div>
+          <div class="sub-item web">Fetch web data</div>
+        </div>
+      </div>
+
+      <div class="tool-card" onclick="setActiveTool(this)">
+        <div class="tool-card-header">
+          <div class="tool-icon notes">📝</div>
+          <div class="tool-info">
+            <div class="tool-name teal">Save Notes</div>
+            <div class="tool-desc">Persistent memory store</div>
+          </div>
+          <div class="tool-toggle on" onclick="event.stopPropagation();this.classList.toggle('on')"></div>
+        </div>
+        <div class="tool-sub">
+          <div class="sub-item notes">Save findings</div>
+          <div class="sub-item notes">Retrieve context</div>
+          <div class="sub-item notes">Tag &amp; organize</div>
+        </div>
+      </div>
+
+      <div class="tool-card" onclick="setActiveTool(this)">
+        <div class="tool-card-header">
+          <div class="tool-icon email">✉️</div>
+          <div class="tool-info">
+            <div class="tool-name pink">Send Email</div>
+            <div class="tool-desc">Compose &amp; deliver</div>
+          </div>
+          <div class="tool-toggle on" onclick="event.stopPropagation();this.classList.toggle('on')"></div>
+        </div>
+        <div class="tool-sub">
+          <div class="sub-item email">Draft messages</div>
+          <div class="sub-item email">Send to contacts</div>
+          <div class="sub-item email">Log history</div>
+        </div>
+      </div>
+
+      <div class="tool-card" onclick="setActiveTool(this)">
+        <div class="tool-card-header">
+          <div class="tool-icon func">⚙️</div>
+          <div class="tool-info">
+            <div class="tool-name amber">Functions</div>
+            <div class="tool-desc">Code &amp; calculations</div>
+          </div>
+          <div class="tool-toggle on" onclick="event.stopPropagation();this.classList.toggle('on')"></div>
+        </div>
+        <div class="tool-sub">
+          <div class="sub-item func">Run calculations</div>
+          <div class="sub-item func">Process data</div>
+          <div class="sub-item func">Generate output</div>
+        </div>
+      </div>
+
+      <div class="agent-stats">
+        <div class="stat-row"><span class="stat-label">Queries run</span><span class="stat-value green" id="qCount">0</span></div>
+        <div class="stat-row"><span class="stat-label">Notes saved</span><span class="stat-value blue" id="nCount">0</span></div>
+        <div class="stat-row"><span class="stat-label">Emails sent</span><span class="stat-value amber" id="eCount">0</span></div>
+        <div class="stat-row"><span class="stat-label">Tools called</span><span class="stat-value accent" id="tCount">0</span></div>
+      </div>
+    </aside>
+
+    <!-- Center Chat -->
+    <section class="panel-center">
+      <div class="chat-area" id="chatArea">
+        <div class="welcome-msg">
+          <div class="welcome-title">NexusAgent · Groq</div>
+          <div class="welcome-sub">Powered by <strong>Llama 3.3 70B</strong> on Groq's free API.<br>Search the web, save notes, send emails, and run functions.</div>
+          <div class="capability-grid">
+            <div class="cap-item"><div class="cap-icon">🔍</div><div class="cap-name">Web Search</div><div class="cap-desc">Live research & queries</div></div>
+            <div class="cap-item"><div class="cap-icon">📝</div><div class="cap-name">Notes</div><div class="cap-desc">Save & retrieve info</div></div>
+            <div class="cap-item"><div class="cap-icon">✉️</div><div class="cap-name">Email</div><div class="cap-desc">Compose & send</div></div>
+            <div class="cap-item"><div class="cap-icon">⚙️</div><div class="cap-name">Functions</div><div class="cap-desc">Calculations & tools</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-area">
+        <div class="quick-prompts">
+          <button class="qp-btn" onclick="setPrompt('Search for the latest AI news today')">🔍 Search AI news</button>
+          <button class="qp-btn" onclick="setPrompt('Save a note: meeting tomorrow at 9am with the team')">📝 Save a note</button>
+          <button class="qp-btn" onclick="setPrompt('Send email to boss@company.com about project update')">✉️ Send email</button>
+          <button class="qp-btn" onclick="setPrompt('Calculate compound interest on $10,000 at 7% for 10 years')">⚙️ Calculate</button>
+        </div>
+        <div class="input-row">
+          <textarea
+            class="chat-input"
+            id="chatInput"
+            placeholder="Ask me anything… I'll pick the right tools automatically."
+            rows="1"
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage();}"
+            oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"
+          ></textarea>
+          <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Panel -->
+    <aside class="panel-right">
+      <div class="panel-tabs">
+        <div class="ptab active" onclick="switchTab('notes-tab',this)">Notes</div>
+        <div class="ptab" onclick="switchTab('email-tab',this)">Emails</div>
+        <div class="ptab" onclick="switchTab('log-tab',this)">Tool Log</div>
+      </div>
+      <div class="panel-content">
+        <div class="tab-section active" id="notes-tab">
+          <div id="notesList"><div class="empty-state"><div class="empty-icon">📝</div><div>No notes yet.<br>Ask the agent to save something.</div></div></div>
+        </div>
+        <div class="tab-section" id="email-tab">
+          <div id="emailList"><div class="empty-state"><div class="empty-icon">✉️</div><div>No emails sent yet.</div></div></div>
+        </div>
+        <div class="tab-section" id="log-tab">
+          <div id="toolLog"><div class="empty-state"><div class="empty-icon">📋</div><div>Tool log is empty.</div></div></div>
+        </div>
+      </div>
+      <div class="token-bar">
+        <span>ctx</span>
+        <div class="token-fill"><div class="token-used" id="tokenBar" style="width:5%"></div></div>
+        <span id="tokenPct">5%</span>
+      </div>
+      <button class="clear-btn" onclick="clearAll()">🗑 Clear all data</button>
+    </aside>
+
+  </div>
+</div>
+<script src="agent.js"></script>
+</body>
+</html>
